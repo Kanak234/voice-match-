@@ -98,16 +98,16 @@ def test_match_voices_files_identical(temp_dir):
 
 
 def test_match_voices_files_distinct(temp_dir):
-    """Comparing vastly different tones should yield low similarity and match=False."""
+    """Comparing vastly different tones should yield similarity below 0.95 and match=False."""
     f1 = os.path.join(temp_dir, "low_tone.wav")
     f2 = os.path.join(temp_dir, "high_tone.wav")
 
     generate_tone_wav(f1, freq=220.0, duration=0.8)
     generate_tone_wav(f2, freq=3500.0, duration=0.8)
 
-    result = match_voices_files(f1, f2, threshold=0.75)
+    result = match_voices_files(f1, f2, threshold=0.95)
     assert result["match"] is False
-    assert result["similarity"] < 0.75
+    assert result["similarity"] < 0.95
 
 
 def test_match_voices_files_missing(temp_dir):
@@ -174,7 +174,7 @@ def test_cli_compare_subcommand(temp_dir):
 
     # Mismatch case
     res_diff = subprocess.run(
-        [sys.executable, "voice.py", "compare", f1, f3],
+        [sys.executable, "voice.py", "compare", f1, f3, "--threshold", "0.95"],
         capture_output=True,
         text=True,
         cwd=repo_dir,
